@@ -10,3 +10,4 @@ Output/
 !tests/fixtures/**
 .superpowers/
 *.egg-info/
+instalador/tesseract/
