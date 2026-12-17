@@ -104,8 +104,8 @@ def listar_pastas(caminho: str = "", arquivos: bool = False, ext: str = ""):
         for e in sorted(grupo, key=ordem)
     ]
     p = Path(caminho)
-    # pai None na raiz de unidade/compartilhamento UNC
-    return {"caminho": caminho, "pai": str(p.parent) if p.parent != p else None, "itens": itens}
+    # pai "" (lista virtual de unidades) na raiz de unidade/compartilhamento UNC
+    return {"caminho": caminho, "pai": str(p.parent) if p.parent != p else "", "itens": itens}
 
 
 @router.get("/tarefas/{id}")

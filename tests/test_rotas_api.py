@@ -77,3 +77,9 @@ def test_raiz_inclui_configuradas(cli, tmp_path):
 def test_tarefa_inexistente(cli):
     assert cli.get("/api/tarefas/xyz").status_code == 404
     assert cli.post("/api/tarefas/xyz/cancelar").status_code == 204
+
+
+def test_pai_da_raiz_de_unidade_e_vazio(cli):
+    r = cli.get("/api/pastas", params={"caminho": "C:\\"}).json()
+    assert r["pai"] == ""
+    assert cli.get("/api/pastas").json()["pai"] is None
