@@ -1,3 +1,4 @@
+import ctypes
 import os
 import string
 from dataclasses import asdict
@@ -51,8 +52,11 @@ def ler_clientes() -> dict:
 
 
 @router.post("/clientes")
-def gravar_clientes(c: ClientesIn) -> dict:
-    clientes.salvar(clientes.interpretar(c.texto))
+def gravar_clientes(c: ClientesIn):
+    lista = clientes.interpretar(c.texto)
+    if not lista:
+        return JSONResponse({"erro": "Nenhum CNPJ encontrado no texto colado."}, status_code=422)
+    clientes.salvar(lista)
     return _resumo()
 
 
@@ -62,8 +66,13 @@ def apagar_clientes() -> Response:
     return Response(status_code=204)
 
 
+def _mascara_unidades() -> int:
+    return ctypes.windll.kernel32.GetLogicalDrives()  # sem I/O: não trava em unidade de rede desconectada
+
+
 def _raiz() -> dict:
-    itens = [str(Path(f"{l}:\\")) for l in string.ascii_uppercase[2:] if Path(f"{l}:\\").exists()]
+    m = _mascara_unidades()
+    itens = [f"{l}:\\" for i, l in enumerate(string.ascii_uppercase) if i >= 2 and m >> i & 1]
     cfg = config.carregar()
     itens += [p for p in (cfg.raiz_clientes, cfg.central_arquivos) if p]
     return {"caminho": "", "pai": None, "itens": [{"nome": p, "caminho": p, "tipo": "pasta"} for p in itens]}

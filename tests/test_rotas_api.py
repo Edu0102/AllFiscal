@@ -83,3 +83,19 @@ def test_pai_da_raiz_de_unidade_e_vazio(cli):
     r = cli.get("/api/pastas", params={"caminho": "C:\\"}).json()
     assert r["pai"] == ""
     assert cli.get("/api/pastas").json()["pai"] is None
+
+
+def test_clientes_sem_cnpj_nao_apaga_lista(cli):
+    cli.post("/api/clientes", json={"texto": "Empresa Exemplo 01\t11222333000181"})
+    r = cli.post("/api/clientes", json={"texto": "texto sem cnpj"})
+    assert r.status_code == 422
+    assert r.json() == {"erro": "Nenhum CNPJ encontrado no texto colado."}
+    assert cli.get("/api/clientes").json()["total"] == 1
+
+
+def test_raiz_lista_unidades_pelo_bitmask(cli, monkeypatch):
+    from toolbox.web import rotas_api
+
+    monkeypatch.setattr(rotas_api, "_mascara_unidades", lambda: 0b11111)  # A B C D E
+    nomes_ = [i["nome"] for i in cli.get("/api/pastas").json()["itens"]]
+    assert nomes_ == ["C:\\", "D:\\", "E:\\"]
