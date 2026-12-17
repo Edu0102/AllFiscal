@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block conteudo %}
+{% for nome, itens in categorias %}
+<section>
+  <h2>{{ nome }}</h2>
+  <div class="grade">
+    {% for f in itens %}
+      {% if f.status == "ativa" %}
+      <a class="cartao" href="/ferramentas/{{ f.id }}"><h3>{{ f.nome }}</h3><p>{{ f.descricao }}</p></a>
+      {% else %}
+      <div class="cartao cinza"><h3>{{ f.nome }}</h3><p>{{ f.descricao }}</p><span class="selo">em desenvolvimento</span></div>
+      {% endif %}
+    {% endfor %}
+  </div>
+</section>
+{% endfor %}
+{% endblock %}

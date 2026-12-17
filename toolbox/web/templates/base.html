@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block titulo %}Toolbox Fiscal{% endblock %}</title>
+<link rel="stylesheet" href="/static/css/base.css">
+</head>
+<body>
+<header class="topo">
+  <strong>Toolbox Fiscal</strong>
+  <nav><a href="/">Início</a> <a href="/configuracoes">Configurações</a></nav>
+</header>
+<main>
+{% block conteudo %}{% endblock %}
+</main>
+<script src="/static/js/comum.js"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

@@ -4,11 +4,12 @@ from pathlib import Path
 from urllib.parse import quote, urlencode
 
 from fastapi import FastAPI, Request, Response
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, PlainTextResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from toolbox.web import rotas_api
+from toolbox.web import paginas, rotas_api
 
 COOKIE = "toolbox_sessao"
 _BASE = Path(__file__).parent  # relativo ao módulo, não ao CWD (PyInstaller)
@@ -51,6 +52,10 @@ def criar_app(token: str, porta: int) -> FastAPI:
             return templates.TemplateResponse(request, "acesso_negado.html", status_code=403)
         return await call_next(request)
 
+    @app.exception_handler(RequestValidationError)
+    async def invalido(request: Request, exc: RequestValidationError):
+        return JSONResponse({"erro": "Dados inválidos."}, status_code=422)  # nunca ecoa a entrada
+
     @app.post("/api/vivo", status_code=204)
     def vivo() -> Response:
         app.state.ultimo_sinal = time.monotonic()
@@ -58,5 +63,5 @@ def criar_app(token: str, porta: int) -> FastAPI:
 
     app.mount("/static", StaticFiles(directory=_BASE / "static"), name="static")
     app.include_router(rotas_api.router)
-    # Task 8: app.include_router(paginas.router)
+    app.include_router(paginas.router)
     return app

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block titulo %}Configurações - Toolbox Fiscal{% endblock %}
+{% block conteudo %}
+<h2>Pastas</h2>
+<form id="form-pastas">
+  <label>Raiz dos clientes
+    <span class="linha"><input type="text" id="raiz" size="60"><button type="button" data-procurar="raiz">Procurar…</button></span>
+  </label>
+  <label>Central de Arquivos
+    <span class="linha"><input type="text" id="central" size="60"><button type="button" data-procurar="central">Procurar…</button></span>
+  </label>
+  <button type="submit">Salvar pastas</button> <span id="msg-pastas" role="status"></span>
+</form>
+
+<h2>Lista de clientes</h2>
+<label>Cole aqui as linhas copiadas da planilha (nome e CNPJ)
+  <textarea id="texto" rows="8" cols="80"></textarea>
+</label>
+<p><button type="button" id="salvar-lista">Salvar lista</button> <button type="button" id="apagar-lista">Apagar lista</button> <span id="msg-lista" role="status"></span></p>
+<p id="resumo"></p>
+<table id="tabela" hidden>
+  <thead><tr><th>Nome</th><th>CNPJ</th><th>Situação</th></tr></thead>
+  <tbody></tbody>
+</table>
+{% endblock %}
+{% block scripts %}<script src="/static/js/configuracoes.js"></script>{% endblock %}
