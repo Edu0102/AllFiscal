@@ -55,3 +55,18 @@ def test_configurar_idempotente_e_troca_de_pasta(dados, tmp_path_factory, monkey
     assert len(lg.handlers) == 1
     lg.info("ok")
     assert (outra / "logs" / "toolbox.log").exists()
+
+
+def test_excecao_sem_mensagem(dados):
+    lg = log.configurar()
+    try:
+        caminho = "\\\\servidor\\fiscal\\EMPRESA " + "EXEMPLO 01 LTDA (11222333000181)\\a.pdf"  # fora do texto do frame
+        raise OSError(2, "x", caminho)
+    except OSError:
+        lg.exception("erro")
+    for h in lg.handlers:
+        h.flush()
+    texto = (dados / "logs" / "toolbox.log").read_text(encoding="utf-8")
+    assert "EMPRESA EXEMPLO" not in texto
+    assert "FileNotFoundError" in texto
+    assert lg.propagate is False

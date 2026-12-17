@@ -1,5 +1,6 @@
 import logging
 import re
+import traceback
 from logging.handlers import RotatingFileHandler
 
 from toolbox.core.config import pasta_dados
@@ -28,7 +29,11 @@ class _Filtro(logging.Filter):
 
 
 class _Formatador(logging.Formatter):
-    # mascara também o traceback, que o filtro não alcança
+    # só frames + nome do tipo: a mensagem da exceção pode ter caminhos com nomes de clientes
+    def formatException(self, ei) -> str:
+        tipo, _, tb = ei
+        return "Traceback:\n" + "".join(traceback.format_tb(tb)) + tipo.__name__
+
     def format(self, record: logging.LogRecord) -> str:
         return mascarar(super().format(record))
 
@@ -36,6 +41,7 @@ class _Formatador(logging.Formatter):
 def configurar() -> logging.Logger:
     lg = logging.getLogger("toolbox")
     lg.setLevel(logging.INFO)
+    lg.propagate = False
     pasta = pasta_dados() / "logs"
     pasta.mkdir(parents=True, exist_ok=True)
     arquivo = str(pasta / "toolbox.log")
