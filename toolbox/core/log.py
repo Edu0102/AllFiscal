@@ -7,7 +7,8 @@ from toolbox.core.config import pasta_dados
 OCULTO = "[oculto]"
 _FORMATADOS = re.compile(
     r"\d{3}\.\d{3}\.\d{3}-\d{2}|[0-9A-Z]{2}\.[0-9A-Z]{3}\.[0-9A-Z]{3}/[0-9A-Z]{4}-\d{2}"
-    r"|R\$\s*[\d.]+,\d{2}"
+    r"|R\$\s*[\d.]+,\d{2}",
+    re.IGNORECASE,
 )
 _LONGAS = re.compile(r"(?<![0-9A-Za-z])[0-9A-Za-z]{11,}(?![0-9A-Za-z])")
 

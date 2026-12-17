@@ -15,13 +15,13 @@ def _fecha_handlers():
 
 
 def test_mascarar():
-    assert "11222333000181" not in log.mascarar("cnpj 11222333000181 lido")
-    assert "11.222.333/0001-81" not in log.mascarar("x 11.222.333/0001-81")
-    assert "12.ABC.345/01DE-35" not in log.mascarar("x 12.ABC.345/01DE-35")
-    assert "529.982.247-25" not in log.mascarar("cpf 529.982.247-25")
-    assert "1234,56" not in log.mascarar("total R$ 1.234,56")
-    chave = "3" * 44
-    assert chave not in log.mascarar(f"nota {chave}")
+    assert log.mascarar("cnpj 11222333000181 lido") == "cnpj [oculto] lido"
+    assert log.mascarar("x 11.222.333/0001-81") == "x [oculto]"
+    assert log.mascarar("x 12.ABC.345/01DE-35") == "x [oculto]"
+    assert log.mascarar("x 12.abc.345/01de-35") == "x [oculto]"
+    assert log.mascarar("cpf 529.982.247-25") == "cpf [oculto]"
+    assert log.mascarar("total R$ 1.234,56") == "total [oculto]"
+    assert log.mascarar("nota " + "3" * 44) == "nota [oculto]"
     assert log.mascarar("processados 120 de 300") == "processados 120 de 300"
 
 
