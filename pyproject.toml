@@ -9,7 +9,7 @@ requires-python = ">=3.12"
 dependencies = ["fastapi", "uvicorn", "jinja2", "psutil", "pystray", "pillow"]
 
 [project.optional-dependencies]
-dev = ["pytest", "httpx", "pyinstaller"]
+dev = ["pytest", "httpx2", "pyinstaller"]
 
 [tool.setuptools.packages.find]
 include = ["toolbox*"]
