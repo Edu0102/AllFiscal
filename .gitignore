@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+build/
+dist/
+Output/
+*.xlsx
+*.xml
+*.pdf
+!tests/fixtures/**
+.superpowers/
