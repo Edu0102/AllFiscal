@@ -40,3 +40,32 @@ def test_servidor_so_localhost_e_sem_access_log(dados):
     assert srv.config.host == "127.0.0.1"
     assert srv.config.access_log is False
     assert srv.config.log_config is None
+
+
+def test_vigia_nao_propaga_erro(monkeypatch):
+    import types
+
+    def falha():
+        raise RuntimeError("x")
+
+    monkeypatch.setattr(app.banco_temp, "descartar", falha)
+    monkeypatch.setattr(app.tarefas, "alguma_rodando", lambda: False)
+    estado = types.SimpleNamespace(ultimo_sinal=-1000.0)
+    app._vigiar_uma_vez(types.SimpleNamespace(state=estado))
+
+
+def test_encerrar_com_falha_remove_lock_e_para(dados, monkeypatch):
+    import types
+
+    def falha():
+        raise RuntimeError("x")
+
+    monkeypatch.setattr(app.banco_temp, "descartar", falha)
+    (dados / "instancia.json").write_text("{}")
+    srv = types.SimpleNamespace(should_exit=False)
+    parou = []
+    icone = types.SimpleNamespace(stop=lambda: parou.append(1))
+    app._encerrar(srv, icone)
+    app._encerrar(srv, icone)
+    assert not (dados / "instancia.json").exists()
+    assert srv.should_exit and parou == [1]

@@ -1,6 +1,9 @@
+import ctypes
 import json
+import logging
 import os
 import secrets
+import sys
 import threading
 import time
 import urllib.request
@@ -83,6 +86,47 @@ def _icone():
     return img
 
 
+_log = logging.getLogger("toolbox")
+
+
+def _vigiar_uma_vez(app) -> None:
+    try:
+        if deve_descartar(app.state.ultimo_sinal, time.monotonic(), tarefas.alguma_rodando()):
+            banco_temp.descartar()
+    except Exception:
+        _log.error("Falha no vigia de ociosidade.")
+
+
+def _encerrar(servidor, icone=None) -> None:
+    if getattr(servidor, "_encerrado", False):
+        return  # idempotente
+    servidor._encerrado = True
+    for passo in (tarefas.cancelar_todas, banco_temp.descartar, config.limpar_temp):
+        try:
+            passo()
+        except Exception:
+            _log.error("Falha ao encerrar (limpeza).")
+    try:
+        (config.pasta_dados() / "instancia.json").unlink(missing_ok=True)
+    except OSError:
+        _log.error("Falha ao remover o lock.")
+    servidor.should_exit = True
+    if icone is not None:
+        try:
+            icone.stop()
+        except Exception:
+            _log.error("Falha ao parar o ícone.")
+
+
+def _aguardar_inicio(servidor, thread, limite: float = 10) -> bool:
+    fim = time.monotonic() + limite
+    while time.monotonic() < fim and thread.is_alive():
+        if servidor.started:
+            return True
+        time.sleep(0.05)
+    return bool(servidor.started)
+
+
 def main() -> None:
     import pystray
 
@@ -98,36 +142,37 @@ def main() -> None:
     app = criar_app(token, porta)
     servidor = criar_servidor(app, porta)
     url = f"http://127.0.0.1:{porta}/?t={token}"
+    thread = threading.Thread(target=servidor.run, daemon=True)
+    thread.start()
+    if not _aguardar_inicio(servidor, thread):
+        servidor.should_exit = True
+        ctypes.windll.user32.MessageBoxW(
+            0,
+            "Não foi possível iniciar a Toolbox Fiscal. Feche outras cópias e tente de novo.",
+            "Toolbox Fiscal",
+            0x10,
+        )
+        sys.exit(1)
     _gravar_lock(porta)
-    threading.Thread(target=servidor.run, daemon=True).start()
     webbrowser.open(url)
 
     def vigiar() -> None:
         while not servidor.should_exit:
             time.sleep(15)
-            if deve_descartar(app.state.ultimo_sinal, time.monotonic(), tarefas.alguma_rodando()):
-                banco_temp.descartar()
+            _vigiar_uma_vez(app)
 
     threading.Thread(target=vigiar, daemon=True).start()
 
-    encerrado = threading.Lock()
-
-    def sair(icone, _item=None) -> None:
-        if not encerrado.acquire(blocking=False):
-            return  # idempotente
-        tarefas.cancelar_todas()
-        banco_temp.descartar()
-        config.limpar_temp()
-        (config.pasta_dados() / "instancia.json").unlink(missing_ok=True)
-        servidor.should_exit = True
-        icone.stop()
-
-    pystray.Icon(
+    icone = pystray.Icon(
         "toolbox",
         _icone(),
         "Toolbox Fiscal",
         pystray.Menu(
             pystray.MenuItem("Abrir Toolbox", lambda: webbrowser.open(url), default=True),
-            pystray.MenuItem("Sair", sair),
+            pystray.MenuItem("Sair", lambda: _encerrar(servidor, icone)),
         ),
-    ).run()
+    )
+    try:
+        icone.run()
+    finally:
+        _encerrar(servidor)
