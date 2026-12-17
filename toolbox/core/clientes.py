@@ -54,9 +54,18 @@ def carregar() -> list[Cliente]:
     if not arq.exists():
         return []
     try:
-        return [Cliente(**d) for d in json.loads(dpapi.desproteger(arq.read_bytes()))]
-    except (OSError, ValueError, TypeError):
-        apagar()
+        bruto = arq.read_bytes()
+    except OSError:
+        return []  # leitura falhou (rede, bloqueio): não apaga
+    try:
+        dados = dpapi.desproteger(bruto)
+    except dpapi.FalhaDecifrar:
+        apagar()  # só descarta o que não decifra (outro usuário/máquina)
+        return []
+    try:
+        return [Cliente(d["cnpj"], d.get("nome", ""), d.get("valido", validar_cnpj(d["cnpj"])))
+                for d in json.loads(dados)]  # só chaves conhecidas: mudança de esquema não apaga a lista
+    except (ValueError, TypeError, AttributeError, KeyError):
         return []
 
 

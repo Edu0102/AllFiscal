@@ -8,6 +8,10 @@ class _Blob(ctypes.Structure):
     _fields_ = [("cbData", wintypes.DWORD), ("pbData", ctypes.POINTER(ctypes.c_char))]
 
 
+class FalhaDecifrar(OSError):
+    pass
+
+
 def _chamar(funcao: str, dados: bytes) -> bytes:
     crypt32, kernel32 = ctypes.windll.crypt32, ctypes.windll.kernel32
     kernel32.LocalFree.argtypes = [ctypes.c_void_p]
@@ -17,7 +21,8 @@ def _chamar(funcao: str, dados: bytes) -> bytes:
     ok = getattr(crypt32, funcao)(ctypes.byref(entrada), None, None, None, None,
                                   _UI_FORBIDDEN, ctypes.byref(saida))
     if not ok:
-        raise OSError("Falha na proteção de dados do Windows.")
+        raise (FalhaDecifrar if funcao == "CryptUnprotectData" else OSError)(
+            "Falha na proteção de dados do Windows.")
     try:
         return ctypes.string_at(saida.pbData, saida.cbData)
     finally:

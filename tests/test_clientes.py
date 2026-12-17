@@ -33,3 +33,38 @@ def test_arquivo_corrompido_vira_lista_vazia(dados):
     (dados / "clientes.bin").write_bytes(b"lixo")
     assert clientes.carregar() == []
     assert not (dados / "clientes.bin").exists()
+
+
+def test_erro_de_leitura_nao_apaga(dados, monkeypatch):
+    from pathlib import Path
+
+    clientes.salvar(clientes.interpretar(TEXTO))
+
+    def falha(self):
+        raise OSError("rede")
+
+    with monkeypatch.context() as m:
+        m.setattr(Path, "read_bytes", falha)
+        assert clientes.carregar() == []
+    assert len(clientes.carregar()) == 3
+
+
+def test_chave_desconhecida_ou_ausente_nao_apaga(dados):
+    import json
+
+    from toolbox.core import dpapi
+
+    bruto = json.dumps([{"cnpj": "11222333000181", "nome": "X", "valido": True, "novo": 1},
+                        {"cnpj": "12ABC34501DE35"}]).encode()
+    (dados / "clientes.bin").write_bytes(dpapi.proteger(bruto))
+    lista = clientes.carregar()
+    assert [c.cnpj for c in lista] == ["11222333000181", "12ABC34501DE35"]
+    assert (dados / "clientes.bin").exists()
+
+
+def test_json_invalido_apos_decifrar_nao_apaga(dados):
+    from toolbox.core import dpapi
+
+    (dados / "clientes.bin").write_bytes(dpapi.proteger(b"nao e json"))
+    assert clientes.carregar() == []
+    assert (dados / "clientes.bin").exists()
