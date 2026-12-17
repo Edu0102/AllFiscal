@@ -52,6 +52,13 @@ def criar_app(token: str, porta: int) -> FastAPI:
             return templates.TemplateResponse(request, "acesso_negado.html", status_code=403)
         return await call_next(request)
 
+    @app.middleware("http")
+    async def sem_cache(request: Request, call_next):
+        r = await call_next(request)
+        if not request.url.path.startswith("/static"):
+            r.headers["Cache-Control"] = "no-store"  # o navegador não grava dados de clientes em disco
+        return r
+
     @app.exception_handler(RequestValidationError)
     async def invalido(request: Request, exc: RequestValidationError):
         return JSONResponse({"erro": "Dados inválidos."}, status_code=422)  # nunca ecoa a entrada

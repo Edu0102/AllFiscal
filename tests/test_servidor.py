@@ -113,3 +113,8 @@ def test_query_preservada_e_atributos_do_cookie():
     assert r.headers["location"] == "/?a=1"
     sc = r.headers["set-cookie"].lower()
     assert "path=/" in sc and "max-age=31536000" in sc
+
+
+def test_respostas_dinamicas_sem_cache(cli):
+    assert cli.get("/api/clientes").headers["cache-control"] == "no-store"
+    assert cli.get("/").headers["cache-control"] == "no-store"
