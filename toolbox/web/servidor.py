@@ -1,7 +1,7 @@
 import secrets
 import time
 from pathlib import Path
-from urllib.parse import urlencode
+from urllib.parse import quote, urlencode
 
 from fastapi import FastAPI, Request, Response
 from fastapi.responses import JSONResponse, PlainTextResponse, RedirectResponse
@@ -13,25 +13,37 @@ _BASE = Path(__file__).parent  # relativo ao módulo, não ao CWD (PyInstaller)
 
 
 def criar_app(token: str, porta: int) -> FastAPI:
+    if not token:
+        raise ValueError("token vazio")
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
     app.state.ultimo_sinal = time.monotonic()
     templates = Jinja2Templates(directory=_BASE / "templates")
     hosts = {f"127.0.0.1:{porta}", f"localhost:{porta}"}
+    origens = {f"http://{h}" for h in hosts}
+    tok = token.encode()
 
     @app.middleware("http")
     async def seguranca(request: Request, call_next):
         # Host fixo derrota DNS rebinding
         if request.headers.get("host") not in hosts:
             return PlainTextResponse("Acesso negado.", status_code=403)
-        if request.url.path == "/saude":
+        if request.url.path == "/saude" and request.method in ("GET", "HEAD"):
             return JSONResponse({"ok": True})
+        # SameSite ignora portas: outro serviço local não pode usar o cookie
+        if request.method not in ("GET", "HEAD", "OPTIONS") and (
+            request.headers.get("origin", next(iter(origens))) not in origens
+            or request.headers.get("sec-fetch-site", "same-origin") not in ("same-origin", "none")
+        ):
+            return JSONResponse({"erro": "Origem inválida."}, status_code=403)
         params = list(request.query_params.multi_items())
-        if any(k == "t" and secrets.compare_digest(v, token) for k, v in params):
+        if any(k == "t" and secrets.compare_digest(v.encode(), tok) for k, v in params):
             resto = urlencode([(k, v) for k, v in params if k != "t"])
-            r = RedirectResponse(request.url.path + (f"?{resto}" if resto else ""), status_code=303)
+            # sem "//" ou "/\\" no início: evita redirecionamento para outro site
+            destino = "/" + quote(request.url.path.lstrip("/\\")) + (f"?{resto}" if resto else "")
+            r = RedirectResponse(destino, status_code=303)
             r.set_cookie(COOKIE, token, max_age=31536000, path="/", httponly=True, samesite="strict")
             return r
-        if not secrets.compare_digest(request.cookies.get(COOKIE, ""), token):
+        if not secrets.compare_digest(request.cookies.get(COOKIE, "").encode(), tok):
             if request.url.path.startswith("/api/"):
                 return JSONResponse({"erro": "Sessão inválida."}, status_code=403)
             return templates.TemplateResponse(request, "acesso_negado.html", status_code=403)
