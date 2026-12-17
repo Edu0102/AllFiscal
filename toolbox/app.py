@@ -20,6 +20,20 @@ PORTA_PADRAO = 8765
 LIMITE_OCIOSO = 120
 
 
+_ERROR_ALREADY_EXISTS = 183
+_mutex = None  # o handle precisa viver até o fim do processo
+
+
+def ja_em_execucao() -> bool:
+    global _mutex
+    k = ctypes.WinDLL("kernel32", use_last_error=True)
+    k.CreateMutexW.restype = ctypes.c_void_p
+    h = k.CreateMutexW(None, False, "Local\\ToolboxFiscal")
+    existia = ctypes.get_last_error() == _ERROR_ALREADY_EXISTS
+    _mutex = _mutex or h
+    return existia
+
+
 def escolher_porta(preferida: int = PORTA_PADRAO) -> int:
     with socket() as s:
         try:
@@ -131,8 +145,18 @@ def main() -> None:
     import pystray
 
     log.configurar()
+    em_execucao = ja_em_execucao()  # fecha a janela de corrida entre duas aberturas simultâneas
     token = obter_token()
     lock = ler_lock()
+    if em_execucao:
+        for _ in range(40):  # a outra instância ainda pode estar subindo
+            if lock:
+                break
+            time.sleep(0.25)
+            lock = ler_lock()
+        if lock:
+            webbrowser.open(f"http://127.0.0.1:{lock['porta']}/?t={token}")
+        return
     if lock:
         webbrowser.open(f"http://127.0.0.1:{lock['porta']}/?t={token}")
         return

@@ -69,3 +69,8 @@ def test_encerrar_com_falha_remove_lock_e_para(dados, monkeypatch):
     app._encerrar(srv, icone)
     assert not (dados / "instancia.json").exists()
     assert srv.should_exit and parou == [1]
+
+
+def test_ja_em_execucao_detecta_mutex_existente():
+    app.ja_em_execucao()
+    assert app.ja_em_execucao() is True

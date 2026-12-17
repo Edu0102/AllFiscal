@@ -9,6 +9,7 @@ ArchitecturesInstallIn64BitMode=x64compatible
 AppVersion={#Versao}
 DefaultDirName={autopf}\ToolboxFiscal
 DefaultGroupName=Toolbox Fiscal
+AppMutex=ToolboxFiscal
 PrivilegesRequired=lowest
 PrivilegesRequiredOverridesAllowed=dialog
 OutputDir=..\Output
