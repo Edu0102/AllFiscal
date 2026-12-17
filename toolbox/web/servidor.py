@@ -8,6 +8,8 @@ from fastapi.responses import JSONResponse, PlainTextResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
+from toolbox.web import rotas_api
+
 COOKIE = "toolbox_sessao"
 _BASE = Path(__file__).parent  # relativo ao módulo, não ao CWD (PyInstaller)
 
@@ -55,5 +57,6 @@ def criar_app(token: str, porta: int) -> FastAPI:
         return Response(status_code=204)
 
     app.mount("/static", StaticFiles(directory=_BASE / "static"), name="static")
-    # Task 7: app.include_router(rotas_api.router); Task 8: app.include_router(paginas.router)
+    app.include_router(rotas_api.router)
+    # Task 8: app.include_router(paginas.router)
     return app
