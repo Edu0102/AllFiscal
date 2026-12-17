@@ -79,7 +79,14 @@
     subir.onclick = () => abrir(pai || "");
     ir.onclick = () => abrir(campo.value.trim());
     campo.onkeydown = (ev) => { if (ev.key === "Enter") abrir(campo.value.trim()); };
-    usar.onclick = () => { inputEl.value = atual; fechar(); };
+    usar.onclick = async () => {
+      const digitado = campo.value.trim();
+      if (digitado !== atual) {
+        await abrir(digitado);
+        if (msg.textContent) return; // caminho inválido: mostra o erro e não usa
+      }
+      inputEl.value = atual; fechar();
+    };
     cancelar.onclick = fechar;
     fundo.onkeydown = (ev) => { if (ev.key === "Escape") fechar(); };
     abrir(atual).then(() => { if (msg.textContent) abrir(""); campo.focus(); });

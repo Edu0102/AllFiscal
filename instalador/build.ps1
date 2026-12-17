@@ -21,5 +21,6 @@ $iscc = @("$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe", "${env:ProgramFile
 if (-not $iscc) { throw "ISCC.exe não encontrado. Instale o Inno Setup 6." }
 
 $versao = & $py -c "import toolbox; print(toolbox.__version__)"
+if ($LASTEXITCODE -ne 0 -or -not $versao) { throw "Não foi possível ler a versão do pacote." }
 Executar $iscc @("/DVersao=$versao", "instalador\setup.iss")
 Write-Host "Pronto: Output\ToolboxFiscal-Setup.exe"

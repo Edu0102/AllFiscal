@@ -19,7 +19,10 @@ Sem ele o instalador é gerado **sem OCR** (o `build.ps1` avisa). Para incluir:
 2. Instale em uma pasta temporária marcando o idioma **Portuguese**.
 3. Copie o conteúdo da pasta instalada para `instalador\tesseract\`. Deve conter
    `tesseract.exe` e `tessdata\por.traineddata`.
-4. Anote aqui a versão usada: _(preencher)_.
+4. Versão usada: UB Mannheim 5.4.0.20240606 (sha256 do instalador
+   `c885fff6998e0608ba4bb8ab51436e1c6775c2bafc2559a19b423e18678b60c9`). O `por.traineddata` vem de
+   github.com/tesseract-ocr/tessdata (branch main). Copiado para `instalador\tesseract\`:
+   `tesseract.exe`, `*.dll`, `tessdata\{eng,osd,por}.traineddata`, `tessdata\configs`, `pdf.ttf` e `LICENSE.txt`.
 5. Rode `.\instalador\build.ps1` de novo. O `setup.iss` copia a pasta para `{app}\tesseract`.
 
 `instalador\tesseract\` não vai para o git. Conferência após instalar:
