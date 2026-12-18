@@ -1,7 +1,8 @@
 """Simples Nacional: tabelas legais versionadas por vigência (Decimal, sem float)."""
 import json
+from dataclasses import dataclass, field
 from datetime import date
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 from functools import lru_cache
 from pathlib import Path
 
@@ -49,3 +50,123 @@ def faixa(anexo: dict, rbt12: Decimal) -> int:
         if rbt12 <= Decimal(f["ate"]):
             return i
     raise ValueError("Receita acima do limite do Simples Nacional.")
+
+
+@dataclass
+class Linha:
+    anexo: str  # "I".."V" ou "III_V"
+    receita: Decimal
+    icms_st: bool = False
+    monofasico: bool = False
+    iss_retido: bool = False
+
+
+@dataclass
+class Tributo:
+    nome: str
+    valor: Decimal
+    situacao: str  # "no DAS" | "excluído" | "retido" | "fora do DAS"
+
+
+@dataclass
+class LinhaResultado:
+    anexo: str
+    faixa: int
+    nominal: Decimal  # fração
+    efetiva: Decimal  # fração, ex. 0.06728
+    das: Decimal
+    tributos: list[Tributo] = field(default_factory=list)
+
+
+@dataclass
+class Resultado:
+    janela: tuple[date, date]
+    rbt12: Decimal
+    fator_r: Decimal | None
+    linhas: list[LinhaResultado]
+    das_total: Decimal
+    avisos: list[str]
+    estimativa: bool
+
+
+_CENT = Decimal("0.01")
+_TETO_ISS = Decimal("0.05")
+_AVISO_F6 = "Faixa 6: ICMS/ISS recolhidos fora do DAS (sublimite)."
+_AVISO_2027 = ("Estimativa: a partir de 2027 o DAS inclui CBS/IBS e a partilha depende "
+               "de regulamentação do CGSN. Confira no PGDAS-D.")
+
+
+def _r2(v: Decimal) -> Decimal:
+    return v.quantize(_CENT, rounding=ROUND_HALF_UP)
+
+
+def _valores(receita: Decimal, efetiva: Decimal, f: dict) -> dict[str, Decimal]:
+    """Valor por tributo da faixa (tributos com percentual null não entram)."""
+    pct = {k: Decimal(v) for k, v in f["partilha"].items() if v is not None}
+    teto = f.get("iss_teto")
+    if "ISS" in pct and efetiva * pct["ISS"] / 100 > _TETO_ISS:
+        if teto:
+            fed = {k: Decimal(v) for k, v in teto["federais"].items()}
+        else:  # § 1º-B, I: redistribui proporcionalmente aos federais
+            soma = sum(v for k, v in pct.items() if k != "ISS")
+            fed = {k: v * 100 / soma for k, v in pct.items() if k != "ISS"}
+        val = {k: _r2(receita * (efetiva - _TETO_ISS) * v / 100) for k, v in fed.items()}
+        val["ISS"] = _r2(receita * _TETO_ISS)
+        pct = fed  # ISS fica no teto; o centavo vai a um federal
+    else:
+        val = {k: _r2(receita * efetiva * v / 100) for k, v in pct.items()}
+    dif = _r2(receita * efetiva) - sum(val.values())
+    if dif:  # § 1º-B, II: centavos ao tributo de maior percentual
+        maior = max(val, key=lambda k: pct[k])
+        val[maior] += dif
+    return val
+
+
+def calcular(competencia: date, rbt12: Decimal, linhas: list[Linha],
+             fs12: Decimal | None = None, meses_atividade: int | None = None) -> Resultado:
+    anexos = vigente(competencia)
+    if meses_atividade is None:
+        if rbt12 <= 0:
+            raise ValueError("Informe a receita dos últimos 12 meses.")
+    elif meses_atividade == 0:
+        rbt12 = sum((l.receita for l in linhas), Decimal(0)) * 12
+    else:
+        rbt12 = rbt12 / meses_atividade * 12
+    if rbt12 <= 0:
+        raise ValueError("Informe a receita dos últimos 12 meses.")
+
+    avisos: list[str] = []
+    fator_r = None
+    if any(l.anexo == "III_V" for l in linhas):
+        if fs12 is None:
+            raise ValueError("Informe a folha dos últimos 12 meses (Fator R).")
+        fator_r = fs12 / rbt12
+
+    res = []
+    for l in linhas:
+        nome = l.anexo
+        if nome == "III_V":
+            nome = "III" if fator_r >= Decimal("0.28") else "V"
+        anx = anexos[nome]
+        n = faixa(anx, rbt12)
+        f = anx["faixas"][n - 1]
+        nominal = Decimal(f["nominal"]) / 100
+        efetiva = (rbt12 * nominal - Decimal(f["deduzir"])) / rbt12
+        trib = []
+        for k, v in _valores(l.receita, efetiva, f).items():
+            if (k == "ICMS" and l.icms_st) or (k in ("PIS", "COFINS") and l.monofasico):
+                trib.append(Tributo(k, Decimal("0.00"), "excluído"))
+            elif k == "ISS" and l.iss_retido:
+                trib.append(Tributo(k, v, "retido"))
+            else:
+                trib.append(Tributo(k, v, "no DAS"))
+        if n == 6 and any(v is None for v in f["partilha"].values()) and _AVISO_F6 not in avisos:
+            avisos.append(_AVISO_F6)
+        das = sum((t.valor for t in trib if t.situacao == "no DAS"), Decimal("0.00"))
+        res.append(LinhaResultado(nome, n, nominal, efetiva, das, trib))
+
+    estimativa = competencia >= date(2027, 1, 1)
+    if estimativa:
+        avisos.append(_AVISO_2027)
+    return Resultado(janela_rbt12(competencia), rbt12, fator_r, res,
+                     sum((r.das for r in res), Decimal("0.00")), avisos, estimativa)
