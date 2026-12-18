@@ -13,7 +13,7 @@ class Ferramenta:
 
 _F, _U = "Fiscal", "Utilitários"
 FERRAMENTAS: list[Ferramenta] = [
-    Ferramenta("simples-nacional", "Calculadora do Simples Nacional", _F, "Calcula o imposto do Simples Nacional."),
+    Ferramenta("simples-nacional", "Calculadora do Simples Nacional", _F, "Calcula o imposto do Simples Nacional.", "ativa"),
     Ferramenta("organizador-empresa", "Organizador de empresa", _F, "Organiza os arquivos de uma empresa."),
     Ferramenta("pasta-cliente-novo", "Criar pasta de cliente novo", _F, "Cria a estrutura de pastas de um cliente novo."),
     Ferramenta("importacao-xml", "Importação de XML e relatórios", _F, "Importa XMLs e gera relatórios."),

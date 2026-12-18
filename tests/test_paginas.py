@@ -1,10 +1,13 @@
+import re
+
 from toolbox.web import registro
 
 
 def test_inicio_tem_categorias_e_cinzas(cli):
     html = cli.get("/").text
     assert "Fiscal" in html and "Utilitários" in html
-    assert html.count("em desenvolvimento") == len(registro.FERRAMENTAS)
+    assert html.count("em desenvolvimento") == len([f for f in registro.FERRAMENTAS if f.status != "ativa"])
+    assert 'href="/ferramentas/simples-nacional"' in html
 
 
 def test_configuracoes(cli):
@@ -13,8 +16,12 @@ def test_configuracoes(cli):
 
 
 def test_sem_recurso_externo(cli):
-    for url in ("/", "/configuracoes"):
-        assert "http://" not in cli.get(url).text and "https://" not in cli.get(url).text
+    for url in ("/", "/configuracoes", "/ferramentas/simples-nacional"):
+        html = cli.get(url).text
+        assert 'src="http' not in html
+        assert not re.search(r"<link[^>]*http", html)
+        for tag in re.findall(r"<[^>]*href=\"https[^>]*>", html):
+            assert tag.startswith("<a ") and 'target="_blank" rel="noopener noreferrer"' in tag
 
 
 def test_estaticos(cli):

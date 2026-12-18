@@ -1,0 +1,9 @@
+<footer class="rodape-legal">
+  <h3>Base legal (conferida em {{ data_conferencia }})</h3>
+  <ul>
+  {% for f in fontes %}
+    <li><a href="{{ f.url }}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">{{ f.rotulo }}</a></li>
+  {% endfor %}
+  </ul>
+  <p>Ferramenta de apoio; confira a norma vigente antes de aplicar a um caso concreto.</p>
+</footer>

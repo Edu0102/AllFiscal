@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block titulo %}Calculadora do Simples Nacional - Toolbox Fiscal{% endblock %}
+{% block conteudo %}
+<h2>Calculadora do Simples Nacional</h2>
+<form id="form" onsubmit="return false">
+  <label>Competência <input type="month" id="competencia" required></label>
+  <p id="janela" role="status"></p>
+  <label>RBT12 (R$) <input type="text" id="rbt12" inputmode="decimal" value="0.00"></label>
+  <label id="rotulo-fs12" hidden>FS12 - folha dos 12 meses (R$) <input type="text" id="fs12" inputmode="decimal"></label>
+  <label><input type="checkbox" id="inicio"> Início de atividade</label>
+  <label id="rotulo-meses" hidden>Meses de atividade (0 a 11) <input type="number" id="meses" min="0" max="11" value="0"></label>
+  <table id="linhas">
+    <thead><tr><th>Anexo</th><th>Receita do mês (R$)</th><th>ICMS-ST</th><th>Monofásico</th><th>ISS retido</th><th></th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <p><button type="button" id="adicionar">Adicionar linha</button> <button type="button" id="calcular">Calcular</button></p>
+</form>
+<p id="erro" class="erro" role="alert"></p>
+<section id="resultado"></section>
+{% include "_rodape_legal.html" %}
+{% endblock %}
+{% block scripts %}<script src="/static/js/simples.js"></script>{% endblock %}
