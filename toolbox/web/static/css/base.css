@@ -23,3 +23,4 @@ th, td { border: 1px solid #ddd; padding: .25rem .5rem; text-align: left; }
 .modal .acoes { display: flex; gap: .5rem; justify-content: flex-end; }
 #linhas td input[type=text], #linhas select { width: 100%; }
 .rodape-legal { margin-top: 2rem; padding-top: .5rem; border-top: 1px solid #ccd; font-size: .8rem; color: #555; }
+[hidden] { display: none !important; }

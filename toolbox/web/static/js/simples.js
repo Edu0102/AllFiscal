@@ -37,11 +37,18 @@
     } catch (e) { $("janela").textContent = ""; }
   }
 
-  const num = (s) => s.trim().replace(/\./g, "").replace(",", ".") || null;
-  // aceita "1234,56"; ponto como milhar só se houver vírgula
+  // vírgula => formato BR; sem vírgula, só "1.234.567" é milhar; senão o ponto é decimal
   function valor(s) {
     s = s.trim();
-    return s.includes(",") ? num(s) : (s || null);
+    if (s.includes(",")) return s.replace(/\./g, "").replace(",", ".");
+    if (/^\d{1,3}(\.\d{3})+$/.test(s)) return s.replace(/\./g, "");
+    return s || null;
+  }
+
+  // "1234.5" -> "1.234,5": só texto, sem float
+  function br(v) {
+    const [i, d] = String(v).split(".");
+    return i.replace(/\B(?=(\d{3})+$)/g, ".") + (d !== undefined ? "," + d : "");
   }
 
   function tabela(cabecalho, linhas) {
@@ -57,14 +64,14 @@
   function mostrar(r) {
     const sec = $("resultado");
     sec.replaceChildren();
-    sec.append(el("p", "RBT12 considerado: R$ " + r.rbt12 + " (janela " + r.janela + ")"));
-    if (r.fator_r) sec.append(el("p", "Fator R: " + r.fator_r));
+    sec.append(el("p", "RBT12 considerado: R$ " + br(r.rbt12) + " (janela " + r.janela + ")"));
+    if (r.fator_r) sec.append(el("p", "Fator R: " + br(r.fator_r)));
     r.linhas.forEach((l, i) => {
-      sec.append(el("h3", "Linha " + (i + 1) + " - Anexo " + l.anexo + ", faixa " + l.faixa + " (alíquota nominal " + l.nominal + "%, efetiva " + l.efetiva + "%)"));
+      sec.append(el("h3", "Linha " + (i + 1) + " - Anexo " + l.anexo + ", faixa " + l.faixa + " (alíquota nominal " + br(l.nominal) + "%, efetiva " + br(l.efetiva) + "%)"));
       sec.append(el("h4", "Partilha por tributo" + (r.estimativa ? " (estimativa)" : "")));
-      sec.append(tabela(["Tributo", "Valor (R$)", "Situação"], [...l.tributos.map((t) => [t.nome, t.valor, t.situacao]), ["DAS da linha", l.das, ""]]));
+      sec.append(tabela(["Tributo", "Valor (R$)", "Situação"], [...l.tributos.map((t) => [t.nome, br(t.valor), t.situacao]), ["DAS da linha", br(l.das), ""]]));
     });
-    sec.append(el("h3", "DAS total: R$ " + r.das_total));
+    sec.append(el("h3", "DAS total: R$ " + br(r.das_total)));
     if (r.avisos.length) { const ul = el("ul"); for (const a of r.avisos) ul.append(el("li", a)); sec.append(ul); }
   }
 
@@ -74,7 +81,7 @@
       competencia: $("competencia").value,
       rbt12: valor($("rbt12").value),
       fs12: $("rotulo-fs12").hidden ? null : valor($("fs12").value),
-      meses_atividade: $("inicio").checked ? parseInt($("meses").value, 10) : null,
+      meses_atividade: $("inicio").checked ? (parseInt($("meses").value, 10) || 0) : null,
       linhas: [...corpo.rows].map((r) => ({
         anexo: r._v.sel.value, receita: valor(r._v.rec.value) || "0",
         icms_st: r._v.cks[0].checked, monofasico: r._v.cks[1].checked, iss_retido: r._v.cks[2].checked,
