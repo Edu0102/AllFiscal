@@ -117,7 +117,7 @@ def _valores(receita: Decimal, efetiva: Decimal, f: dict) -> dict[str, Decimal]:
         val = {k: _r2(receita * efetiva * v / 100) for k, v in pct.items()}
     dif = _r2(receita * efetiva) - sum(val.values())
     if dif:  # § 1º-B, II: centavos ao tributo de maior percentual
-        maior = max(val, key=lambda k: pct[k])
+        maior = max(pct, key=pct.get)
         val[maior] += dif
     return val
 
