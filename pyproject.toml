@@ -15,7 +15,7 @@ dev = ["pytest", "httpx2", "pyinstaller"]
 include = ["toolbox*"]
 
 [tool.setuptools.package-data]
-toolbox = ["web/templates/*", "web/static/**/*"]
+toolbox = ["web/templates/*", "web/static/**/*", "dados/*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -2,7 +2,7 @@
 #   .venv\Scripts\pyinstaller instalador\toolbox.spec --noconfirm
 from PyInstaller.utils.hooks import collect_data_files, collect_submodules
 
-datas = collect_data_files("toolbox", includes=["web/templates/*", "web/static/**/*"])
+datas = collect_data_files("toolbox", includes=["web/templates/*", "web/static/**/*", "dados/*.json"])
 
 a = Analysis(
     ["iniciar.py"],

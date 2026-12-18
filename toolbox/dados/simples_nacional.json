@@ -1,0 +1,502 @@
+{
+ "data_conferencia": "2026-12-18",
+ "fontes": [
+  {
+   "rotulo": "LC 123/2006, art. 18, §§ 1º, 1º-A, 1º-B, 5º-J, 5º-K, 5º-M e 24; Anexos I a V (red. LC 155/2016)",
+   "url": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp123.htm"
+  },
+  {
+   "rotulo": "LC 214/2025, arts. 517 e 544, III (RBT12/FS12 a partir de 01/01/2027)",
+   "url": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm"
+  }
+ ],
+ "janelas": [
+  {
+   "inicio": "2018-01-01",
+   "fim": "2026-12-31",
+   "regra": "12_anteriores"
+  },
+  {
+   "inicio": "2027-01-01",
+   "fim": null,
+   "regra": "12_antes_do_anterior"
+  }
+ ],
+ "tabelas": [
+  {
+   "inicio": "2018-01-01",
+   "fim": null,
+   "anexos": {
+    "I": {
+     "tributos": [
+      "IRPJ",
+      "CSLL",
+      "COFINS",
+      "PIS",
+      "CPP",
+      "ICMS"
+     ],
+     "faixas": [
+      {
+       "ate": "180000.00",
+       "nominal": "4.00",
+       "deduzir": "0",
+       "partilha": {
+        "IRPJ": "5.50",
+        "CSLL": "3.50",
+        "COFINS": "12.74",
+        "PIS": "2.76",
+        "CPP": "41.50",
+        "ICMS": "34.00"
+       }
+      },
+      {
+       "ate": "360000.00",
+       "nominal": "7.30",
+       "deduzir": "5940",
+       "partilha": {
+        "IRPJ": "5.50",
+        "CSLL": "3.50",
+        "COFINS": "12.74",
+        "PIS": "2.76",
+        "CPP": "41.50",
+        "ICMS": "34.00"
+       }
+      },
+      {
+       "ate": "720000.00",
+       "nominal": "9.50",
+       "deduzir": "13860",
+       "partilha": {
+        "IRPJ": "5.50",
+        "CSLL": "3.50",
+        "COFINS": "12.74",
+        "PIS": "2.76",
+        "CPP": "42.00",
+        "ICMS": "33.50"
+       }
+      },
+      {
+       "ate": "1800000.00",
+       "nominal": "10.70",
+       "deduzir": "22500",
+       "partilha": {
+        "IRPJ": "5.50",
+        "CSLL": "3.50",
+        "COFINS": "12.74",
+        "PIS": "2.76",
+        "CPP": "42.00",
+        "ICMS": "33.50"
+       }
+      },
+      {
+       "ate": "3600000.00",
+       "nominal": "14.30",
+       "deduzir": "87300",
+       "partilha": {
+        "IRPJ": "5.50",
+        "CSLL": "3.50",
+        "COFINS": "12.74",
+        "PIS": "2.76",
+        "CPP": "42.00",
+        "ICMS": "33.50"
+       }
+      },
+      {
+       "ate": "4800000.00",
+       "nominal": "19.00",
+       "deduzir": "378000",
+       "partilha": {
+        "IRPJ": "13.50",
+        "CSLL": "10.00",
+        "COFINS": "28.27",
+        "PIS": "6.13",
+        "CPP": "42.10",
+        "ICMS": null
+       }
+      }
+     ]
+    },
+    "II": {
+     "tributos": [
+      "IRPJ",
+      "CSLL",
+      "COFINS",
+      "PIS",
+      "CPP",
+      "IPI",
+      "ICMS"
+     ],
+     "faixas": [
+      {
+       "ate": "180000.00",
+       "nominal": "4.50",
+       "deduzir": "0",
+       "partilha": {
+        "IRPJ": "5.50",
+        "CSLL": "3.50",
+        "COFINS": "11.51",
+        "PIS": "2.49",
+        "CPP": "37.50",
+        "IPI": "7.50",
+        "ICMS": "32.00"
+       }
+      },
+      {
+       "ate": "360000.00",
+       "nominal": "7.80",
+       "deduzir": "5940",
+       "partilha": {
+        "IRPJ": "5.50",
+        "CSLL": "3.50",
+        "COFINS": "11.51",
+        "PIS": "2.49",
+        "CPP": "37.50",
+        "IPI": "7.50",
+        "ICMS": "32.00"
+       }
+      },
+      {
+       "ate": "720000.00",
+       "nominal": "10.00",
+       "deduzir": "13860",
+       "partilha": {
+        "IRPJ": "5.50",
+        "CSLL": "3.50",
+        "COFINS": "11.51",
+        "PIS": "2.49",
+        "CPP": "37.50",
+        "IPI": "7.50",
+        "ICMS": "32.00"
+       }
+      },
+      {
+       "ate": "1800000.00",
+       "nominal": "11.20",
+       "deduzir": "22500",
+       "partilha": {
+        "IRPJ": "5.50",
+        "CSLL": "3.50",
+        "COFINS": "11.51",
+        "PIS": "2.49",
+        "CPP": "37.50",
+        "IPI": "7.50",
+        "ICMS": "32.00"
+       }
+      },
+      {
+       "ate": "3600000.00",
+       "nominal": "14.70",
+       "deduzir": "85500",
+       "partilha": {
+        "IRPJ": "5.50",
+        "CSLL": "3.50",
+        "COFINS": "11.51",
+        "PIS": "2.49",
+        "CPP": "37.50",
+        "IPI": "7.50",
+        "ICMS": "32.00"
+       }
+      },
+      {
+       "ate": "4800000.00",
+       "nominal": "30.00",
+       "deduzir": "720000",
+       "partilha": {
+        "IRPJ": "8.50",
+        "CSLL": "7.50",
+        "COFINS": "20.96",
+        "PIS": "4.54",
+        "CPP": "23.50",
+        "IPI": "35.00",
+        "ICMS": null
+       }
+      }
+     ]
+    },
+    "III": {
+     "tributos": [
+      "IRPJ",
+      "CSLL",
+      "COFINS",
+      "PIS",
+      "CPP",
+      "ISS"
+     ],
+     "faixas": [
+      {
+       "ate": "180000.00",
+       "nominal": "6.00",
+       "deduzir": "0",
+       "partilha": {
+        "IRPJ": "4.00",
+        "CSLL": "3.50",
+        "COFINS": "12.82",
+        "PIS": "2.78",
+        "CPP": "43.40",
+        "ISS": "33.50"
+       }
+      },
+      {
+       "ate": "360000.00",
+       "nominal": "11.20",
+       "deduzir": "9360",
+       "partilha": {
+        "IRPJ": "4.00",
+        "CSLL": "3.50",
+        "COFINS": "14.05",
+        "PIS": "3.05",
+        "CPP": "43.40",
+        "ISS": "32.00"
+       }
+      },
+      {
+       "ate": "720000.00",
+       "nominal": "13.50",
+       "deduzir": "17640",
+       "partilha": {
+        "IRPJ": "4.00",
+        "CSLL": "3.50",
+        "COFINS": "13.64",
+        "PIS": "2.96",
+        "CPP": "43.40",
+        "ISS": "32.50"
+       }
+      },
+      {
+       "ate": "1800000.00",
+       "nominal": "16.00",
+       "deduzir": "35640",
+       "partilha": {
+        "IRPJ": "4.00",
+        "CSLL": "3.50",
+        "COFINS": "13.64",
+        "PIS": "2.96",
+        "CPP": "43.40",
+        "ISS": "32.50"
+       }
+      },
+      {
+       "ate": "3600000.00",
+       "nominal": "21.00",
+       "deduzir": "125640",
+       "partilha": {
+        "IRPJ": "4.00",
+        "CSLL": "3.50",
+        "COFINS": "12.82",
+        "PIS": "2.78",
+        "CPP": "43.40",
+        "ISS": "33.50"
+       },
+       "iss_teto": {
+        "acima_de": "14.92537",
+        "federais": {
+         "IRPJ": "6.02",
+         "CSLL": "5.26",
+         "COFINS": "19.28",
+         "PIS": "4.18",
+         "CPP": "65.26"
+        }
+       }
+      },
+      {
+       "ate": "4800000.00",
+       "nominal": "33.00",
+       "deduzir": "648000",
+       "partilha": {
+        "IRPJ": "35.00",
+        "CSLL": "15.00",
+        "COFINS": "16.03",
+        "PIS": "3.47",
+        "CPP": "30.50",
+        "ISS": null
+       }
+      }
+     ]
+    },
+    "IV": {
+     "tributos": [
+      "IRPJ",
+      "CSLL",
+      "COFINS",
+      "PIS",
+      "ISS"
+     ],
+     "faixas": [
+      {
+       "ate": "180000.00",
+       "nominal": "4.50",
+       "deduzir": "0",
+       "partilha": {
+        "IRPJ": "18.80",
+        "CSLL": "15.20",
+        "COFINS": "17.67",
+        "PIS": "3.83",
+        "ISS": "44.50"
+       }
+      },
+      {
+       "ate": "360000.00",
+       "nominal": "9.00",
+       "deduzir": "8100",
+       "partilha": {
+        "IRPJ": "19.80",
+        "CSLL": "15.20",
+        "COFINS": "20.55",
+        "PIS": "4.45",
+        "ISS": "40.00"
+       }
+      },
+      {
+       "ate": "720000.00",
+       "nominal": "10.20",
+       "deduzir": "12420",
+       "partilha": {
+        "IRPJ": "20.80",
+        "CSLL": "15.20",
+        "COFINS": "19.73",
+        "PIS": "4.27",
+        "ISS": "40.00"
+       }
+      },
+      {
+       "ate": "1800000.00",
+       "nominal": "14.00",
+       "deduzir": "39780",
+       "partilha": {
+        "IRPJ": "17.80",
+        "CSLL": "19.20",
+        "COFINS": "18.90",
+        "PIS": "4.10",
+        "ISS": "40.00"
+       }
+      },
+      {
+       "ate": "3600000.00",
+       "nominal": "22.00",
+       "deduzir": "183780",
+       "partilha": {
+        "IRPJ": "18.80",
+        "CSLL": "19.20",
+        "COFINS": "18.08",
+        "PIS": "3.92",
+        "ISS": "40.00"
+       },
+       "iss_teto": {
+        "acima_de": "12.5",
+        "federais": {
+         "IRPJ": "31.33",
+         "CSLL": "32.00",
+         "COFINS": "30.13",
+         "PIS": "6.54"
+        }
+       }
+      },
+      {
+       "ate": "4800000.00",
+       "nominal": "33.00",
+       "deduzir": "828000",
+       "partilha": {
+        "IRPJ": "53.50",
+        "CSLL": "21.50",
+        "COFINS": "20.55",
+        "PIS": "4.45",
+        "ISS": null
+       }
+      }
+     ]
+    },
+    "V": {
+     "tributos": [
+      "IRPJ",
+      "CSLL",
+      "COFINS",
+      "PIS",
+      "CPP",
+      "ISS"
+     ],
+     "faixas": [
+      {
+       "ate": "180000.00",
+       "nominal": "15.50",
+       "deduzir": "0",
+       "partilha": {
+        "IRPJ": "25.00",
+        "CSLL": "15.00",
+        "COFINS": "14.10",
+        "PIS": "3.05",
+        "CPP": "28.85",
+        "ISS": "14.00"
+       }
+      },
+      {
+       "ate": "360000.00",
+       "nominal": "18.00",
+       "deduzir": "4500",
+       "partilha": {
+        "IRPJ": "23.00",
+        "CSLL": "15.00",
+        "COFINS": "14.10",
+        "PIS": "3.05",
+        "CPP": "27.85",
+        "ISS": "17.00"
+       }
+      },
+      {
+       "ate": "720000.00",
+       "nominal": "19.50",
+       "deduzir": "9900",
+       "partilha": {
+        "IRPJ": "24.00",
+        "CSLL": "15.00",
+        "COFINS": "14.92",
+        "PIS": "3.23",
+        "CPP": "23.85",
+        "ISS": "19.00"
+       }
+      },
+      {
+       "ate": "1800000.00",
+       "nominal": "20.50",
+       "deduzir": "17100",
+       "partilha": {
+        "IRPJ": "21.00",
+        "CSLL": "15.00",
+        "COFINS": "15.74",
+        "PIS": "3.41",
+        "CPP": "23.85",
+        "ISS": "21.00"
+       }
+      },
+      {
+       "ate": "3600000.00",
+       "nominal": "23.00",
+       "deduzir": "62100",
+       "partilha": {
+        "IRPJ": "23.00",
+        "CSLL": "12.50",
+        "COFINS": "14.10",
+        "PIS": "3.05",
+        "CPP": "23.85",
+        "ISS": "23.50"
+       }
+      },
+      {
+       "ate": "4800000.00",
+       "nominal": "30.50",
+       "deduzir": "540000",
+       "partilha": {
+        "IRPJ": "35.00",
+        "CSLL": "15.50",
+        "COFINS": "16.44",
+        "PIS": "3.56",
+        "CPP": "29.50",
+        "ISS": null
+       }
+      }
+     ]
+    }
+   }
+  }
+ ]
+}
