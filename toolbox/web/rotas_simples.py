@@ -1,5 +1,5 @@
 from datetime import date
-from decimal import Decimal
+from decimal import ROUND_DOWN, Decimal
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Query
@@ -59,7 +59,7 @@ def calcular(c: CalculoIn):
     return {
         "janela": _janela(c.competencia),
         "rbt12": f"{r.rbt12:.2f}",
-        "fator_r": None if r.fator_r is None else f"{r.fator_r:.4f}",
+        "fator_r": None if r.fator_r is None else f"{r.fator_r.quantize(Decimal('0.0001'), rounding=ROUND_DOWN)}",
         "das_total": f"{r.das_total:.2f}",
         "estimativa": r.estimativa,
         "avisos": r.avisos,

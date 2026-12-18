@@ -36,3 +36,10 @@ def test_pagina_e_rodape(cli):
     assert "Ferramenta de apoio; confira a norma vigente antes de aplicar a um caso concreto." in html
     assert "planalto.gov.br/ccivil_03/leis/lcp/lcp123.htm" in html and "18/12/2026" in html
     assert 'rel="noopener noreferrer"' in html
+
+
+def test_fator_r_nao_arredonda_para_cima(cli):
+    corpo = {**CORPO, "rbt12": "1000000.00", "fs12": "279999.99",
+             "linhas": [{**CORPO["linhas"][0], "anexo": "III_V"}]}
+    j = cli.post("/api/simples/calcular", json=corpo).json()
+    assert j["linhas"][0]["anexo"] == "V" and j["fator_r"] == "0.2799"

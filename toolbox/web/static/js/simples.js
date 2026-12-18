@@ -34,7 +34,25 @@
     try {
       const r = await api("/api/simples/janela?competencia=" + encodeURIComponent(c));
       $("janela").textContent = "Some a receita dos meses de " + r.janela + " para obter o RBT12.";
+      janelaTexto = $("janela").textContent;
     } catch (e) { $("janela").textContent = ""; }
+    ajustarInicio();
+  }
+
+  let janelaTexto = "";
+  const mesesAtiv = () => parseInt($("meses").value, 10) || 0;
+
+  // início de atividade: o que RBT12/FS12 significam muda (o core proporcionaliza)
+  function ajustarInicio() {
+    const ini = $("inicio").checked, m = mesesAtiv();
+    $("rotulo-meses").hidden = !ini;
+    $("rotulo-rbt12").hidden = ini && m === 0;
+    $("rotulo-rbt12").firstElementChild.textContent =
+      ini && m >= 1 ? "Receita dos meses de atividade anteriores (soma) (R$)" : "RBT12 (R$)";
+    $("txt-fs12").textContent = !ini ? "FS12 - folha dos 12 meses (R$)"
+      : m === 0 ? "Folha do mês (R$)" : "Folha dos meses de atividade (soma) (R$)";
+    $("janela").textContent = !ini ? janelaTexto
+      : m >= 1 ? "Em início de atividade o app proporcionaliza a receita para 12 meses." : "";
   }
 
   // vírgula => formato BR; sem vírgula, só "1.234.567" é milhar; senão o ponto é decimal
@@ -79,9 +97,9 @@
     $("erro").textContent = "";
     const corpoReq = {
       competencia: $("competencia").value,
-      rbt12: valor($("rbt12").value),
+      rbt12: $("rotulo-rbt12").hidden ? "0" : valor($("rbt12").value),
       fs12: $("rotulo-fs12").hidden ? null : valor($("fs12").value),
-      meses_atividade: $("inicio").checked ? (parseInt($("meses").value, 10) || 0) : null,
+      meses_atividade: $("inicio").checked ? mesesAtiv() : null,
       linhas: [...corpo.rows].map((r) => ({
         anexo: r._v.sel.value, receita: valor(r._v.rec.value) || "0",
         icms_st: r._v.cks[0].checked, monofasico: r._v.cks[1].checked, iss_retido: r._v.cks[2].checked,
@@ -92,7 +110,9 @@
   }
 
   $("competencia").onchange = mostrarJanela;
-  $("inicio").onchange = () => { $("rotulo-meses").hidden = !$("inicio").checked; };
+  $("inicio").onchange = ajustarInicio;
+  $("meses").oninput = ajustarInicio;
+  $("form").onsubmit = (e) => { e.preventDefault(); calcular(); };
   $("adicionar").onclick = () => { if (corpo.rows.length < 20) novaLinha(); };
   $("calcular").onclick = calcular;
   novaLinha();

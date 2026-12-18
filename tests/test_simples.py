@@ -109,3 +109,8 @@ def test_fator_r_inicio_de_atividade_anualiza_folha():
     r0 = s.calcular(date(2026, 12, 1), D("0"), [_l("III_V", "10000")],
                     fs12=D("2800"), meses_atividade=0)
     assert r0.linhas[0].anexo == "III" and r0.fator_r == D("0.28")
+
+
+def test_anexo_iv_aviso_cpp():
+    r = s.calcular(date(2026, 12, 1), D("500000"), [_l("IV", "10000")])
+    assert "Anexo IV: a CPP não está no DAS; recolha pela GPS/DCTFWeb." in r.avisos

@@ -169,6 +169,8 @@ def calcular(competencia: date, rbt12: Decimal, linhas: list[Linha],
         das = sum((t.valor for t in trib if t.situacao == "no DAS"), Decimal("0.00"))
         res.append(LinhaResultado(nome, n, nominal, efetiva, das, trib))
 
+    if any(r.anexo == "IV" for r in res):
+        avisos.append("Anexo IV: a CPP não está no DAS; recolha pela GPS/DCTFWeb.")
     estimativa = competencia >= date(2027, 1, 1)
     if estimativa:
         avisos.append(_AVISO_2027)
