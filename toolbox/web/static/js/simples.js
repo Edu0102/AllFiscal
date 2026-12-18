@@ -29,13 +29,11 @@
 
   async function mostrarJanela() {
     const c = $("competencia").value;
-    $("janela").textContent = "";
-    if (!c) return;
-    try {
+    janelaTexto = "";
+    if (c) try {
       const r = await api("/api/simples/janela?competencia=" + encodeURIComponent(c));
-      $("janela").textContent = "Some a receita dos meses de " + r.janela + " para obter o RBT12.";
-      janelaTexto = $("janela").textContent;
-    } catch (e) { $("janela").textContent = ""; }
+      janelaTexto = "Some a receita dos meses de " + r.janela + " para obter o RBT12.";
+    } catch (e) { /* sem dica */ }
     ajustarInicio();
   }
 
@@ -59,7 +57,7 @@
   function valor(s) {
     s = s.trim();
     if (s.includes(",")) return s.replace(/\./g, "").replace(",", ".");
-    if (/^\d{1,3}(\.\d{3})+$/.test(s)) return s.replace(/\./g, "");
+    if (/^[1-9]\d{0,2}(\.\d{3})+$/.test(s)) return s.replace(/\./g, ""); // "0.500" é decimal
     return s || null;
   }
 
@@ -95,6 +93,7 @@
 
   async function calcular() {
     $("erro").textContent = "";
+    if (!$("competencia").value) { $("erro").textContent = "Informe a competência."; return; }
     const corpoReq = {
       competencia: $("competencia").value,
       rbt12: $("rotulo-rbt12").hidden ? "0" : valor($("rbt12").value),

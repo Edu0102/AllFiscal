@@ -114,3 +114,38 @@ def test_fator_r_inicio_de_atividade_anualiza_folha():
 def test_anexo_iv_aviso_cpp():
     r = s.calcular(date(2026, 12, 1), D("500000"), [_l("IV", "10000")])
     assert "Anexo IV: a CPP não está no DAS; recolha pela GPS/DCTFWeb." in r.avisos
+
+
+def test_iss_teto_federais_somam_100():
+    achou = 0
+    for tab in s.carregar_tabela()["tabelas"]:
+        for anx in tab["anexos"].values():
+            for f in anx["faixas"]:
+                if f.get("iss_teto"):
+                    achou += 1
+                    assert sum(D(v) for v in f["iss_teto"]["federais"].values()) == D("100")
+    assert achou
+
+
+def test_vigente_depois_de_2027():
+    assert s.vigente(date(2030, 6, 1)) is s.vigente(date(2026, 12, 1))
+
+
+def test_janela_rbt12_antes_de_2018_erro():
+    with pytest.raises(ValueError):
+        s.janela_rbt12(date(2017, 12, 1))
+
+
+def test_janela_regra_desconhecida_erro(monkeypatch):
+    tab = {"janelas": [{"inicio": "2018-01-01", "fim": None, "regra": "outra"}]}
+    monkeypatch.setattr(s, "carregar_tabela", lambda: tab)
+    with pytest.raises(ValueError, match="desconhecida"):
+        s.janela_rbt12(date(2026, 12, 1))
+
+
+def test_iss_excedente_rateio_proporcional_sem_tabela():
+    # sem iss_teto: § 1º-B, I redistribui o excedente na proporção dos federais
+    f = {"partilha": {"IRPJ": "10", "CPP": "30", "ISS": "60"}}
+    v = s._valores(D("1000"), D("0.10"), f)
+    assert v == {"IRPJ": D("12.50"), "CPP": D("37.50"), "ISS": D("50.00")}
+    assert sum(v.values()) == D("100.00")

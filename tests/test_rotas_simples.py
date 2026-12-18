@@ -43,3 +43,8 @@ def test_fator_r_nao_arredonda_para_cima(cli):
              "linhas": [{**CORPO["linhas"][0], "anexo": "III_V"}]}
     j = cli.post("/api/simples/calcular", json=corpo).json()
     assert j["linhas"][0]["anexo"] == "V" and j["fator_r"] == "0.2799"
+
+
+def test_estimativa_2027(cli):
+    j = cli.post("/api/simples/calcular", json={**CORPO, "competencia": "2027-01"}).json()
+    assert j["estimativa"] is True and any("Estimativa" in a for a in j["avisos"])

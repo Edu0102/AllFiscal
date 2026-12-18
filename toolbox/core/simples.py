@@ -33,11 +33,16 @@ def _somar_meses(d: date, n: int) -> date:
     return date(m // 12, m % 12 + 1, 1)
 
 
+_DESLOCAMENTO = {"12_anteriores": 0, "12_antes_do_anterior": 1}
+
+
 def janela_rbt12(competencia: date) -> tuple[date, date]:
     """Primeiro e último mês (dia 1) da janela do RBT12/FS12."""
     for j in carregar_tabela()["janelas"]:
         if _cobre(j, competencia):
-            deslocamento = 0 if j["regra"] == "12_anteriores" else 1
+            if j["regra"] not in _DESLOCAMENTO:
+                raise ValueError(f"Regra de janela desconhecida: {j['regra']}")
+            deslocamento = _DESLOCAMENTO[j["regra"]]
             break
     else:
         raise ValueError("Competência fora das tabelas disponíveis.")
