@@ -84,7 +84,8 @@ def test_inicio_de_atividade():
 
 def test_faixa_6_aviso():
     r = s.calcular(date(2026, 12, 1), D("4000000"), [_l("I", "1000")])
-    assert "ICMS" not in {t.nome for t in r.linhas[0].tributos} and r.avisos
+    assert "ICMS" not in {t.nome for t in r.linhas[0].tributos}
+    assert r.avisos == ["Faixa 6: ICMS/ISS recolhidos fora do DAS (sublimite)."]
 
 def test_2027_partilha_estimativa_com_aviso():
     r = s.calcular(date(2027, 1, 1), D("500000"), [_l("I", "50000")])
@@ -99,3 +100,12 @@ def test_varias_linhas_somam():
 def test_rbt12_zero_sem_inicio_erro():
     with pytest.raises(ValueError):
         s.calcular(date(2026, 12, 1), D("0"), [_l("I", "1000")])
+
+
+def test_fator_r_inicio_de_atividade_anualiza_folha():
+    r3 = s.calcular(date(2026, 12, 1), D("30000"), [_l("III_V", "10000")],
+                    fs12=D("9000"), meses_atividade=3)
+    assert r3.linhas[0].anexo == "III" and r3.fator_r == D("0.3")
+    r0 = s.calcular(date(2026, 12, 1), D("0"), [_l("III_V", "10000")],
+                    fs12=D("2800"), meses_atividade=0)
+    assert r0.linhas[0].anexo == "III" and r0.fator_r == D("0.28")

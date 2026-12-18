@@ -140,6 +140,10 @@ def calcular(competencia: date, rbt12: Decimal, linhas: list[Linha],
     if any(l.anexo == "III_V" for l in linhas):
         if fs12 is None:
             raise ValueError("Informe a folha dos últimos 12 meses (Fator R).")
+        if meses_atividade == 0:
+            fs12 = fs12 * 12
+        elif meses_atividade:
+            fs12 = fs12 / meses_atividade * 12
         fator_r = fs12 / rbt12
 
     res = []
