@@ -149,7 +149,7 @@ def test_competencia_antes_de_2018_erro():
   - `@dataclass Linha: anexo: str  # "I".."V" ou "III_V"; receita: Decimal; icms_st: bool = False; monofasico: bool = False; iss_retido: bool = False`
   - `@dataclass Tributo: nome: str; valor: Decimal; situacao: str  # "no DAS" | "excluído" | "retido" | "fora do DAS"`
   - `@dataclass LinhaResultado: anexo: str; faixa: int; nominal: Decimal; efetiva: Decimal  # fração, ex. 0.06728; das: Decimal; tributos: list[Tributo]`
-  - `@dataclass Resultado: janela: tuple[date, date]; rbt12: Decimal; fator_r: Decimal | None; linhas: list[LinhaResultado]; das_total: Decimal; avisos: list[str]`
+  - `@dataclass Resultado: janela: tuple[date, date]; rbt12: Decimal; fator_r: Decimal | None; linhas: list[LinhaResultado]; das_total: Decimal; avisos: list[str]; estimativa: bool`
   - `calcular(competencia: date, rbt12: Decimal, linhas: list[Linha], fs12: Decimal | None = None, meses_atividade: int | None = None) -> Resultado`
 
 **Regras (decisões deste plano):**
@@ -159,7 +159,7 @@ def test_competencia_antes_de_2018_erro():
 - Valor de cada tributo = `receita × efetiva × pct/100`, arredondado por tributo.
 - ISS acima de 5% (`efetiva × pct_ISS > 5%`): ISS = `receita × 5%`; federais = `receita × (efetiva − 5%) × pct/100` usando `iss_teto.federais` quando a faixa tem, senão redistribui proporcionalmente aos federais da faixa (§ 1º-B, I). Diferença de centavo entre a soma e `round(receita × efetiva, 2)` vai ao tributo de maior percentual (§ 1º-B, II).
 - Segregação: `icms_st` → ICMS "excluído" (valor 0); `monofasico` → PIS e COFINS "excluído"; `iss_retido` → ISS "retido" (valor calculado, fora do DAS). Faixa 6: ICMS/ISS com `null` não aparecem e entra o aviso `"Faixa 6: ICMS/ISS recolhidos fora do DAS (sublimite)."`.
-- Competência ≥ 01/2027: alíquota efetiva e DAS total calculados igual; `tributos = []` e aviso `"A partir de 2027 o DAS inclui CBS/IBS e a partilha depende de regulamentação do CGSN. Confira a partilha no PGDAS-D."` *(ver pergunta ao usuário no fim do plano)*.
+- Competência ≥ 01/2027 (decisão do usuário: mostrar estimativa): tudo calculado igual, com a partilha atual; `Resultado.estimativa = True` (senão `False`) e aviso `"Estimativa: a partir de 2027 o DAS inclui CBS/IBS e a partilha depende de regulamentação do CGSN. Confira no PGDAS-D."`. Tabelas futuras entram por atualização do JSON.
 
 - [ ] **Step 1: Write the failing tests** (valores conferidos à mão)
 
@@ -210,9 +210,11 @@ def test_faixa_6_aviso():
     r = s.calcular(date(2026, 12, 1), D("4000000"), [_l("I", "1000")])
     assert "ICMS" not in {t.nome for t in r.linhas[0].tributos} and r.avisos
 
-def test_2027_sem_partilha_com_aviso():
+def test_2027_partilha_estimativa_com_aviso():
     r = s.calcular(date(2027, 1, 1), D("500000"), [_l("I", "50000")])
-    assert r.linhas[0].das == D("3364.00") and r.linhas[0].tributos == [] and r.avisos
+    assert r.linhas[0].das == D("3364.00") and len(r.linhas[0].tributos) == 6
+    assert r.estimativa is True and any("Estimativa" in a for a in r.avisos)
+    assert s.calcular(date(2026, 12, 1), D("500000"), [_l("I", "50000")]).estimativa is False
 
 def test_varias_linhas_somam():
     r = s.calcular(date(2026, 12, 1), D("500000"), [_l("I", "50000"), _l("III", "10000")])
@@ -243,10 +245,10 @@ def test_rbt12_zero_sem_inicio_erro():
 - Consumes: `simples.calcular`, `simples.janela_rbt12`, `simples.carregar_tabela`.
 - Produces:
   - `POST /api/simples/calcular`, corpo: `{"competencia": "2026-12", "rbt12": "500000.00", "fs12": null, "meses_atividade": null, "linhas": [{"anexo": "I", "receita": "50000.00", "icms_st": false, "monofasico": false, "iss_retido": false}]}`. Pydantic: `competencia` regex `^\d{4}-(0[1-9]|1[0-2])$`; valores `Decimal` `ge=0`, `max_digits=15`, `decimal_places=2`; `anexo` `Literal["I","II","III","IV","V","III_V"]`; `linhas` 1–20; `meses_atividade` 0–11 ou null. `ValueError` do cálculo → 422 `{"erro": str(e)}` (mensagens do core não têm valores).
-  - Resposta: `{"janela": "12/2025 a 11/2026", "rbt12": "...", "fator_r": "0.2800"|null, "das_total": "...", "avisos": [...], "linhas": [{"anexo", "faixa", "nominal": "9.50", "efetiva": "6.7280", "das", "tributos": [{"nome","valor","situacao"}]}]}` — números como string; `efetiva` em % com 4 casas.
+  - Resposta: `{"janela": "12/2025 a 11/2026", "rbt12": "...", "fator_r": "0.2800"|null, "das_total": "...", "estimativa": false, "avisos": [...], "linhas": [{"anexo", "faixa", "nominal": "9.50", "efetiva": "6.7280", "das", "tributos": [{"nome","valor","situacao"}]}]}` — números como string; `efetiva` em % com 4 casas.
   - `GET /api/simples/janela?competencia=2026-12` → `{"janela": "12/2025 a 11/2026"}` (a página mostra quais meses somar).
   - `_rodape_legal.html`: recebe `fontes` e `data_conferencia` (formatada `18/12/2026`), lista cada fonte com link (atributos da Global Constraints) e o aviso fixo.
-- Página: campos competência (`<input type="month">`), RBT12, FS12 (visível quando alguma linha é `III_V`), checkbox "Início de atividade" + meses; linhas com anexo, receita e os três checkboxes; botões "Adicionar linha" / "Calcular"; resultado em tabela por linha + DAS total + avisos. JS usa `api()` e `el()` de `comum.js`; só `textContent`, nunca `innerHTML` com dado.
+- Página: campos competência (`<input type="month">`), RBT12, FS12 (visível quando alguma linha é `III_V`), checkbox "Início de atividade" + meses; linhas com anexo, receita e os três checkboxes; botões "Adicionar linha" / "Calcular"; resultado em tabela por linha + DAS total + avisos; com `estimativa` true, o título da partilha ganha o rótulo "(estimativa)". JS usa `api()` e `el()` de `comum.js`; só `textContent`, nunca `innerHTML` com dado.
 
 - [ ] **Step 1: Write the failing tests**
 
@@ -296,6 +298,6 @@ Em `tests/test_paginas.py`:
 
 ---
 
-## Pergunta em aberto (decidir antes de executar)
+## Decisão (18/12/2026)
 
-Competências a partir de 01/2027: a LC 214/2025 coloca CBS/IBS no DAS, mas **não traz novas tabelas de partilha** — isso fica para o CGSN. O plano mostra alíquota efetiva e DAS total e esconde a partilha com aviso. Se preferir, dá para mostrar a partilha atual marcada como "estimativa".
+Competências a partir de 01/2027: a LC 214/2025 coloca CBS/IBS no DAS, mas não traz novas tabelas de partilha (fica para o CGSN). O usuário decidiu mostrar a partilha atual marcada como estimativa; a tabela nova entra depois por atualização ou por um painel de configuração (fora desta fase).
